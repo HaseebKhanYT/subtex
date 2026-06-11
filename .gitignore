@@ -28,3 +28,6 @@ env/
 # Env
 .env
 .env.local
+
+# Playwright MCP debug artifacts
+.playwright-mcp/

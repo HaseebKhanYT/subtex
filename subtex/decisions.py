@@ -112,7 +112,6 @@ class LLMDecisionRequest:
             messages=[{"role": "user", "content": self._build_prompt()}],
         )
         text = "".join(block.text for block in resp.content if hasattr(block, "text"))
-        # Best-effort JSON extraction
         start = text.find("{")
         end = text.rfind("}")
         if start == -1 or end == -1:

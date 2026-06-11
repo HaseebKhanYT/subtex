@@ -48,14 +48,58 @@ def _stub_response(actor: str, run_input: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _item_engagement(item: dict[str, Any]) -> int:
+    """Best-effort engagement count across stub and real Apify shapes."""
+    if "engagement" in item:
+        try:
+            return int(item.get("engagement") or 0)
+        except (TypeError, ValueError):
+            return 0
+    total = 0
+    for key in ("likes", "comments", "shares"):
+        try:
+            total += int(item.get(key) or 0)
+        except (TypeError, ValueError):
+            continue
+    return total
+
+
 def _summarize(result: dict[str, Any]) -> dict[str, Any]:
     items = result.get("items", []) or []
-    top = max((i.get("engagement", 0) for i in items), default=0)
+    top = max((_item_engagement(i) for i in items), default=0)
     return {
         "item_count": len(items),
         "top_engagement": top,
         "stub": result.get("stub", False),
     }
+
+
+def normalize_facebook_posts(
+    items: list[dict[str, Any]], *, title_chars: int = 120
+) -> list[dict[str, Any]]:
+    """Map `apify/facebook-posts-scraper` items into the workflow's idea shape.
+
+    The downstream workflows expect each item to have `title`, `engagement`,
+    and (optionally) `tone`. Real Apify posts have `text`, `likes`, etc., so
+    we derive `title` from the post text and `engagement` from likes + comments
+    + shares.
+    """
+    normalized: list[dict[str, Any]] = []
+    for raw in items:
+        text = (raw.get("text") or "").strip().replace("\n", " ")
+        if not text:
+            continue
+        title = text if len(text) <= title_chars else text[:title_chars].rstrip() + "…"
+        normalized.append(
+            {
+                "title": title,
+                "engagement": _item_engagement(raw),
+                "page": raw.get("pageName") or raw.get("user", {}).get("name", ""),
+                "url": raw.get("url", ""),
+                "tone": "",
+            }
+        )
+    return normalized
 
 
 def run_actor(actor: str, run_input: dict[str, Any]) -> dict[str, Any]:
@@ -70,11 +114,21 @@ def run_actor(actor: str, run_input: dict[str, Any]) -> dict[str, Any]:
 
         client = ApifyClient(token)
         run = client.actor(actor).call(run_input=run_input)
-        dataset_id = run.get("defaultDatasetId") if run else None
+        run_data: dict[str, Any] = {}
+        if run is not None:
+            if hasattr(run, "model_dump"):
+                run_data = run.model_dump(by_alias=True)
+            elif isinstance(run, dict):
+                run_data = run
+        dataset_id = (
+            run_data.get("defaultDatasetId")
+            or run_data.get("default_dataset_id")
+            or getattr(run, "default_dataset_id", None)
+        )
         items: list[dict] = []
         if dataset_id:
             items = list(client.dataset(dataset_id).iterate_items())
-        result = {"stub": False, "actor": actor, "items": items, "run": run}
+        result = {"stub": False, "actor": actor, "items": items, "run": run_data}
     else:
         result = _stub_response(actor, run_input)
 

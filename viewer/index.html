@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Subtex — trace viewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..900,0..100&family=Lora:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="viewer.css" />
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="masthead">
+  <div class="masthead__brand">
+    <span class="mark">§</span>
+    <div>
+      <h1>Subtex</h1>
+      <p class="sub">A capture kit for the cognition that doesn't show up in logs.</p>
+    </div>
+  </div>
+  <form class="lookup" id="lookup">
+    <label>
+      <span>cycle</span>
+      <input id="cycle" name="cycle" value="april-cycle" autocomplete="off" />
+    </label>
+    <button type="submit">load</button>
+  </form>
+</header>
+
+<section class="at-a-glance" id="ataglance" hidden>
+  <article>
+    <span class="glance-label">trace</span>
+    <strong id="g-trace">—</strong>
+  </article>
+  <article>
+    <span class="glance-label">events captured</span>
+    <strong><span id="g-human-n">—</span> <em>·</em> <span id="g-agent-n">—</span></strong>
+    <small>human · agent</small>
+  </article>
+  <article>
+    <span class="glance-label">decisions logged</span>
+    <strong id="g-decisions">—</strong>
+  </article>
+  <article>
+    <span class="glance-label">rejections w/ reason</span>
+    <strong id="g-rejected">—</strong>
+    <small>the source-of-truth that lives nowhere else</small>
+  </article>
+</section>
+
+<main class="reels" id="reels">
+  <div class="reels__placeholder" id="placeholder">
+    <p>Enter a cycle name above and load to inspect both reels.</p>
+    <p class="hint">try: <code>april-cycle</code></p>
+  </div>
+</main>
+
+<footer class="colophon">
+  <span>set in <em>Fraunces</em>, <em>Lora</em>, and <em>JetBrains Mono</em></span>
+  <span>·</span>
+  <span>events stream from <code>./traces/&lt;trace_id&gt;/events.jsonl</code></span>
+</footer>
+
+<script src="viewer.js"></script>
+</body>
+</html>

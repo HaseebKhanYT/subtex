@@ -1,7 +1,8 @@
 """Bridge between Subtex and Kalibr.
 
-Kalibr auto-instruments LLM SDKs on import and exports OTel spans to a JSONL
-file (default `/tmp/kalibr_otel_spans.jsonl`). For agent runs we:
+Kalibr auto-instruments LLM SDKs (OpenAI, etc.) on import and exports OTel
+spans to a JSONL file (default `/tmp/kalibr_otel_spans.jsonl`). For agent
+runs we:
 
 1. Snapshot the file's byte offset when the trace opens (`mark_start`).
 2. At `end_trace` read everything appended since, stamp each span with our
